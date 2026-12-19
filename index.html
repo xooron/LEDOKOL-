@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LEDOKOL</title>
+<style>
+:root{
+  --bg:#0c0c0d; --card:#17171a; --card2:#1d1d21; --line:#27272c;
+  --or:#ff7a1a; --or2:#ffa45c; --txt:#f3f1ee; --mut:#8f8b87; --ok:#7bd88f; --bad:#ff6b6b;
+  --r:18px;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="light"]){ } }
+:root[data-theme="dark"]{ }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
+body{background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+img{max-width:100%}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:560px;margin:0 auto;min-height:100%;padding:0 16px 96px;overflow-x:hidden}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 10px;background:linear-gradient(var(--bg) 70%,transparent)}
+.brand{min-width:0}
+.brand small{display:block;font-size:11px;letter-spacing:.22em;color:var(--mut)}
+.brand b{display:block;font-size:22px;letter-spacing:.06em;color:var(--or)}
+.hright{display:flex;align-items:center;gap:10px;min-width:0}
+.online{font-size:12px;color:var(--mut);white-space:nowrap}
+.online i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:5px;vertical-align:middle}
+.avbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);padding:0;background:var(--card);overflow:hidden;cursor:pointer;flex:0 0 42px;transition:transform .2s}
+.avbtn:active{transform:scale(.92)}
+.avbtn img,.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:0 0 40px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:16px}
+.av.sm{width:32px;height:32px;flex-basis:32px;font-size:13px}
+.av.lg{width:84px;height:84px;flex-basis:84px;font-size:32px}
+.page{display:none;animation:fade .35s ease}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:20px;margin:14px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;min-width:0;overflow:hidden;animation:fade .3s ease}
+.muted{color:var(--mut);font-size:13px;line-height:1.45}
+.row{display:flex;align-items:center;gap:10px;min-width:0}
+.grow{flex:1;min-width:0}
+.nick{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sid{font-size:12px;color:var(--mut)}
+.btn{border:0;border-radius:14px;padding:13px 16px;background:var(--or);color:#140a03;font-weight:700;cursor:pointer;transition:transform .15s,background .2s,opacity .2s;width:100%;font-size:15px}
+.btn:hover{background:var(--or2)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.ghost:hover{background:#25252b}
+.btn.bad{background:#3a1d1d;color:#ffb4b4;border:1px solid #5a2a2a}
+.btn.small{width:auto;padding:8px 12px;font-size:13px;border-radius:11px}
+.btns{display:flex;gap:10px}
+.btns .btn{flex:1}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:12px 13px;outline:none;transition:border-color .2s;min-width:0}
+input:focus,textarea:focus,select:focus{border-color:var(--or)}
+textarea{resize:none;min-height:70px}
+label.lbl{display:block;font-size:12px;color:var(--mut);margin:12px 0 6px}
+.field{margin-bottom:4px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
+.mode{border:1px solid var(--line);background:var(--card2);border-radius:16px;padding:14px 12px;text-align:left;cursor:pointer;transition:transform .15s,border-color .2s;min-width:0}
+.mode:active{transform:scale(.97)}
+.mode.on{border-color:var(--or);background:#241a12}
+.mode b{display:block;font-size:14px;margin-bottom:4px;overflow-wrap:anywhere;hyphens:auto}
+.mode span{font-size:12px;color:var(--mut)}
+.center{text-align:center}
+.empty{text-align:center;padding:34px 10px;color:var(--mut)}
+.empty b{display:block;color:var(--txt);font-size:17px;margin-bottom:6px}
+.timer{font-size:44px;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--or);text-align:center;margin:6px 0}
+.pulse{width:14px;height:14px;border-radius:50%;background:var(--or);display:inline-block;margin-right:8px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1.15);opacity:1}}
+.lvl{position:relative;display:inline-flex;align-items:center;justify-content:center;width:26px;height:28px;flex:0 0 26px;background:var(--c,#888);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font-size:12px;font-weight:800;color:#141414}
+.lvl.sm{width:20px;height:22px;flex-basis:20px;font-size:10px}
+.crown{color:#ffc857;font-size:15px;line-height:1}
+.list{display:flex;flex-direction:column;gap:8px}
+.pl{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--card2);border:1px solid var(--line);min-width:0;animation:fade .3s ease}
+.pl .grow{min-width:0}
+.pl .nick{display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:#555;flex:0 0 9px}
+.dot.on{background:var(--ok)}
+.tag{font-size:11px;padding:3px 7px;border-radius:8px;background:#2a2a30;color:var(--mut);white-space:nowrap}
+.tag.ok{background:#1e3324;color:var(--ok)}
+.tag.or{background:#3a2412;color:var(--or2)}
+.pickbtn{font-size:12px;color:var(--mut);background:none;border:0;padding:4px 6px;cursor:pointer;border-radius:8px}
+.pickbtn:hover{color:var(--or)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.team h3{margin:2px 0 8px;font-size:14px;color:var(--mut);font-weight:600;letter-spacing:.04em}
+.mapcard{background:linear-gradient(160deg,#2a1d12,#141416);border:1px solid #3a2a1a;border-radius:var(--r);padding:14px 12px;text-align:center;margin:10px 0}
+.mapcard small{color:var(--mut);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.mapcard b{display:block;font-size:20px;margin:6px 0;color:var(--or2)}
+.chat{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:10px;margin-top:12px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--card2);border-radius:11px;padding:8px;cursor:pointer;color:var(--mut);transition:background .2s}
+.tabs button.on{background:var(--or);color:#140a03;border-color:var(--or);font-weight:700}
+.msgs{height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px;scroll-behavior:smooth}
+.msg{max-width:86%;background:var(--card2);border-radius:14px;padding:7px 10px;font-size:14px;line-height:1.35;word-break:break-word;animation:fade .25s ease}
+.msg.me{align-self:flex-end;background:#3a2412}
+.msg small{display:block;color:var(--mut);font-size:11px;margin-bottom:2px}
+.chatin{display:flex;gap:8px;margin-top:8px}
+.chatin input{flex:1}
+.chatin .btn{width:auto;padding:10px 14px}
+.bar{height:8px;background:var(--card2);border-radius:8px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--or);width:0;transition:width .4s ease}
+.photo{width:100%;max-height:200px;object-fit:cover;border-radius:14px;border:1px solid var(--line);margin-top:8px}
+.upl{display:block;border:1px dashed #3d3d45;border-radius:14px;padding:16px;text-align:center;color:var(--mut);cursor:pointer;margin-top:10px;transition:border-color .2s}
+.upl:hover{border-color:var(--or)}
+.upl input{display:none}
+.scorerow{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:10px}
+.scorerow input{text-align:center;font-size:22px;font-weight:700}
+.scorerow span{color:var(--mut);font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.stat small{display:block;color:var(--mut);font-size:12px}
+.stat b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.lrow{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);min-width:0}
+.lrow:last-child{border-bottom:0}
+.lrow .pl-num{width:26px;color:var(--mut);font-weight:700;flex:0 0 26px;text-align:center}
+.lrow .mmr{font-weight:700;color:var(--or2);white-space:nowrap}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.toggle:last-child{border-bottom:0}
+.sw{position:relative;width:46px;height:27px;flex:0 0 46px;background:#33333a;border-radius:20px;transition:background .25s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .25s}
+.sw.on{background:var(--or)}
+.sw.on::after{transform:translateX(19px)}
+.toggle input{display:none}
+.navbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,14,16,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+.navbar button{flex:1;max-width:110px;background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 2px;cursor:pointer;border-radius:12px;transition:color .2s,transform .2s;min-width:0}
+.navbar button:active{transform:scale(.92)}
+.navbar button .ic{font-size:19px;line-height:1}
+.navbar button.on{color:var(--or)}
+.sheet-wrap,.modal-wrap{position:fixed;inset:0;z-index:50;display:none;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center}
+.sheet-wrap.on,.modal-wrap.on{display:flex;animation:fadebg .2s ease}
+@keyframes fadebg{from{opacity:0}to{opacity:1}}
+.sheet{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:#131316;border-radius:22px 22px 0 0;border:1px solid var(--line);border-bottom:0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));animation:up .28s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:42px;height:5px;border-radius:5px;background:#3a3a42;margin:0 auto 12px}
+.sheet h3{margin:4px 0 12px;font-size:18px}
+.menu-item{display:flex;align-items:center;gap:12px;padding:14px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);margin-bottom:8px;cursor:pointer;width:100%;color:var(--txt);text-align:left;font-size:15px;transition:transform .15s}
+.menu-item:active{transform:scale(.98)}
+.modal{width:calc(100% - 32px);max-width:420px;margin-bottom:auto;margin-top:auto;background:#131316;border:1px solid var(--line);border-radius:22px;padding:20px 18px;animation:pop .25s ease;max-height:90vh;overflow-y:auto}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.modal-wrap{align-items:center}
+.modal h3{margin:0 0 8px;font-size:20px}
+.ring{width:92px;height:92px;margin:6px auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:var(--or);border:4px solid var(--or);font-variant-numeric:tabular-nums;transition:border-color .3s}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);opacity:0;background:#25252b;border:1px solid var(--line);padding:11px 16px;border-radius:14px;font-size:14px;z-index:90;transition:all .3s;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.tabsw{display:flex;gap:6px;margin-bottom:12px}
+.tabsw button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--mut);cursor:pointer}
+.tabsw button.on{color:#140a03;background:var(--or);border-color:var(--or);font-weight:700}
+.avpick{display:flex;align-items:center;gap:12px;margin-top:8px}
+.avpick .av{cursor:pointer}
+.inv{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:#211a12;border:1px solid #3a2a1a;margin-bottom:8px}
+.blockcard{border-color:#5a2a2a;background:#241616}
+.hidden{display:none!important}
+@media (max-width:360px){ .teams{grid-template-columns:1fr} .brand b{font-size:19px} .online{display:none} }
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="app">
+  <header>
+    <div class="brand"><small>STANDOFF2</small><b>LEDOKOL</b></div>
+    <div class="hright">
+      <div class="online"><i></i><span id="onlineCnt">0</span> онлайн</div>
+      <button class="avbtn" id="hdrAvatar" data-act="hdr" aria-label="Меню"></button>
+    </div>
+  </header>
+
+  <!-- ===== SEARCH ===== -->
+  <section class="page on" id="p-search">
+    <div id="searchBody"></div>
+  </section>
+
+  <!-- ===== TOURNAMENTS ===== -->
+  <section class="page" id="p-tournaments">
+    <h2>Турниры</h2>
+    <div class="card empty"><b>Турниров пока нет</b>Как только появятся турниры, они будут здесь.</div>
+  </section>
+
+  <!-- ===== LEADERS ===== -->
+  <section class="page" id="p-leaders">
+    <h2>Лидеры</h2>
+    <div class="card" id="leadersBody"></div>
+  </section>
+
+  <!-- ===== FRIENDS ===== -->
+  <section class="page" id="p-friends">
+    <h2>Друзья</h2>
+    <div id="friendsBody"></div>
+  </section>
+
+  <!-- ===== PROFILE ===== -->
+  <section class="page" id="p-profile">
+    <h2>Профиль</h2>
+    <div id="profileBody"></div>
+  </section>
+</div>
+
+<nav class="navbar" id="nav">
+  <button data-tab="search" class="on"><span class="ic">⌕</span>Поиск</button>
+  <button data-tab="tournaments"><span class="ic">♛</span>Турниры</button>
+  <button data-tab="leaders"><span class="ic">▥</span>Лидеры</button>
+  <button data-tab="friends"><span class="ic">☻</span>Друзья</button>
+  <button data-tab="profile"><span class="ic">◉</span>Профиль</button>
+</nav>
+
+<!-- Header menu -->
+<div class="sheet-wrap" id="menuSheet" data-close>
+  <div class="sheet" role="dialog">
+    <div class="grab"></div>
+    <h3>Меню</h3>
+    <button class="menu-item" data-act="go-profile">👤 Профиль</button>
+    <button class="menu-item" data-act="open-settings">⚙️ Настройки</button>
+    <button class="menu-item" data-act="open-support">💬 Поддержка</button>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="sheet-wrap" id="settingsSheet" data-close>
+  <div class="sheet" role="dialog">
+    <div class="grab"></div>
+    <h3>Настройки</h3>
+    <div class="card">
+      <div class="muted" id="nickInfo">Ник можно менять раз в 30 дней.</div>
+      <label class="lbl" for="nickIn">Ник</label>
+      <div class="btns"><input id="nickIn" data-keep maxlength="16" autocomplete="off"><button class="btn small" data-act="save-nick">Сохранить</button></div>
+    </div>
+    <div class="card">
+      <label class="toggle" data-act="toggle" data-key="snow"><span>Снег на фоне</span><span class="sw" id="sw-snow"></span></label>
+      <label class="toggle" data-act="toggle" data-key="closeFriendAdd"><span>Закрыть добавление в друзья</span><span class="sw" id="sw-closeFriendAdd"></span></label>
+      <label class="toggle" data-act="toggle" data-key="closeDM"><span>Закрыть личные сообщения</span><span class="sw" id="sw-closeDM"></span></label>
+    </div>
+    <button class="btn ghost" data-act="logout">Выйти из аккаунта</button>
+  </div>
+</div>
+
+<!-- Support -->
+<div class="sheet-wrap" id="supportSheet" data-close>
+  <div class="sheet" role="dialog">
+    <div class="grab"></div>
+    <h3>Поддержка</h3>
+    <div class="msgs" id="supMsgs" style="height:300px"></div>
+    <div class="chatin"><input id="supIn" data-keep maxlength="500" placeholder="Напишите вопрос"><button class="btn" data-act="sup-send">➤</button></div>
+  </div>
+</div>
+
+<!-- Direct messages -->
+<div class="sheet-wrap" id="dmSheet" data-close>
+  <div class="sheet" role="dialog">
+    <div class="grab"></div>
+    <h3 id="dmTitle">Сообщения</h3>
+    <div class="msgs" id="dmMsgs" style="height:300px"></div>
+    <div class="chatin"><input id="dmIn" data-keep maxlength="500" placeholder="Сообщение"><button class="btn" data-act="dm-send">➤</button></div>
+  </div>
+</div>
+
+<!-- Report -->
+<div class="sheet-wrap" id="reportSheet" data-close>
+  <div class="sheet" role="dialog">
+    <div class="grab"></div>
+    <h3>Пожаловаться</h3>
+    <div class="muted" id="reportWho"></div>
+    <label class="lbl" for="reportReason">Причина</label>
+    <select id="reportReason">
+      <option>Читы / подозрение на читы</option>
+      <option>Оскорбления / токсичность</option>
+      <option>Слив матча / не пришёл</option>
+      <option>Другое</option>
+    </select>
+    <label class="lbl" for="reportText">Комментарий (необязательно)</label>
+    <textarea id="reportText" data-keep maxlength="500"></textarea>
+    <div style="height:12px"></div>
+    <button class="btn" data-act="report-send">Отправить жалобу</button>
+  </div>
+</div>
+
+<!-- Captain cancel -->
+<div class="sheet-wrap" id="cancelSheet" data-close>
+  <div class="sheet" role="dialog">
+    <div class="grab"></div>
+    <h3>Отменить игру</h3>
+    <div class="muted">Укажите причину. Например: кто-то не может зайти в лобби.</div>
+    <label class="lbl" for="cancelReason">Причина</label>
+    <textarea id="cancelReason" data-keep maxlength="200"></textarea>
+    <div style="height:12px"></div>
+    <button class="btn bad" data-act="cancel-send">Отменить матч</button>
+  </div>
+</div>
+
+<!-- Auth -->
+<div class="modal-wrap" id="authModal">
+  <div class="modal" role="dialog">
+    <h3 id="authTitle">Вход</h3>
+    <div class="tabsw">
+      <button id="tabLogin" class="on" data-act="auth-tab" data-mode="login">Войти</button>
+      <button id="tabReg" data-act="auth-tab" data-mode="register">Регистрация</button>
+    </div>
+    <div id="regFields" class="hidden">
+      <label class="lbl">Аватар (необязательно)</label>
+      <div class="avpick">
+        <div class="av" id="avPreview" style="background:#2a2a30">?</div>
+        <label class="btn ghost small" style="cursor:pointer;width:auto">Загрузить фото
+          <input type="file" id="avFile" accept="image/*" hidden>
+        </label>
+        <button class="pickbtn" data-act="av-clear">Без аватарки</button>
+      </div>
+      <label class="lbl" for="regSid">ID Standoff 2</label>
+      <input id="regSid" data-keep inputmode="numeric" maxlength="12" placeholder="Например 12345678">
+    </div>
+    <label class="lbl" for="authNick">Ник</label>
+    <input id="authNick" data-keep maxlength="16" autocomplete="username">
+    <label class="lbl" for="authPass">Пароль</label>
+    <input id="authPass" data-keep type="password" maxlength="100" autocomplete="current-password">
+    <div style="height:14px"></div>
+    <div class="btns">
+      <button class="btn ghost" data-act="auth-close">Отмена</button>
+      <button class="btn" id="authSubmit" data-act="auth-submit">Войти</button>
+    </div>
+  </div>
+</div>
+
+<!-- Match accept -->
+<div class="modal-wrap" id="acceptModal">
+  <div class="modal" role="dialog" id="acceptBody"></div>
+</div>
+
+<!-- Info / result / penalty -->
+<div class="modal-wrap" id="infoModal">
+  <div class="modal" role="dialog" id="infoBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LEVEL_COLORS = ['#6f6f74','#8c8c92','#b07a4b','#d08a3c','#ff9a2e','#ff7a1a','#ff6a2a','#ff5a3c','#ff4b4b','#ffd166'];
+const MODE_NAMES = { duo: 'Напарники 2×2', comp: 'Соревновательный 5×5' };
+const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+const hhmm = t => new Date(t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+const lvlBadge = (lvl, sm) => `<span class="lvl${sm ? ' sm' : ''}" style="--c:${LEVEL_COLORS[(lvl||1)-1]}">${lvl||1}</span>`;
+function hashHue(s){ let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360; }
+function avatar(u, size){
+  const cls = size ? ' ' + size : '';
+  if (u && u.avatar) return `<div class="av${cls}"><img src="${esc(u.avatar)}" alt=""></div>`;
+  const nick = (u && u.nick) || '?';
+  return `<div class="av${cls}" style="background:hsl(${hashHue(nick)} 45% 38%)">${esc(nick.charAt(0).toUpperCase())}</div>`;
+}
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function keepInputs(fn, container){
+  const vals = {};
+  $$('[data-keep][id]', container).forEach(el => vals[el.id] = el.value);
+  const active = document.activeElement && document.activeElement.id;
+  fn();
+  Object.keys(vals).forEach(id => { const el = document.getElementById(id); if (el) el.value = vals[id]; });
+  if (active) { const el = document.getElementById(active); if (el && el.tagName !== 'BUTTON') el.focus({preventScroll:true}); }
+}
+function openWrap(id){ $('#' + id).classList.add('on'); }
+function closeWrap(id){ $('#' + id).classList.remove('on'); }
+
+/* ---------- api ---------- */
+let token = null;
+try { token = localStorage.getItem('ledokol_token'); } catch (e) { token = null; }
+let S = null;          // server state
+let tab = 'search';
+let mode = 'duo';
+let chatScope = 'all';
+let shownNotice = null;
+let es = null;
+let pendingAvatar = '';
+let authMode = 'login';
+let reportTarget = null;
+let dmWith = null;
+
+function setToken(t){
+  token = t;
+  try { t ? localStorage.setItem('ledokol_token', t) : localStorage.removeItem('ledokol_token'); } catch (e) {}
+}
+
+async function api(method, url, body){
+  const r = await fetch(url, {
+    method,
+    headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let data = {};
+  try { data = await r.json(); } catch (e) {}
+  if (r.status === 401 && token && url !== '/api/login') {
+    setToken(null); S = null; disconnect(); render();
+  }
+  if (!r.ok) throw new Error(data.error || 'Ошибка сервера');
+  return data;
+}
+
+async function load(){
+  if (!token) { S = null; render(); return; }
+  try { S = await api('GET', '/api/state'); }
+  catch (e) { if (token) toast(e.message); }
+  render();
+}
+
+let loadTimer = null;
+function refresh(){ clearTimeout(loadTimer); loadTimer = setTimeout(load, 120); }
+
+function connect(){
+  disconnect();
+  if (!token || !window.EventSource) return;
+  es = new EventSource('/api/events?token=' + encodeURIComponent(token));
+  es.addEventListener('changed', () => { refresh(); if (dmWith) loadDM(); if ($('#supportSheet').classList.contains('on')) loadSupport(); });
+}
+function disconnect(){ if (es) { es.close(); es = null; } }
+
+async function act(fn, okMsg){
+  try { await fn(); if (okMsg) toast(okMsg); }
+  catch (e) { toast(e.message); }
+  refresh();
+}
+
+/* ---------- render ---------- */
+function render(){
+  const online = S ? S.online : 0;
+  $('#onlineCnt').textContent = online || 0;
+  if (S) setSnow(S.me.snow);
+  renderHeader();
+  renderSearch();
+  renderFriends();
+  renderProfile();
+  renderNotice();
+  renderAccept();
+  renderSettings();
+}
+
+function renderHeader(){
+  const b = $('#hdrAvatar');
+  if (S) b.innerHTML = S.me.avatar ? `<img src="${esc(S.me.avatar)}" alt="">` : `<div class="av" style="width:100%;height:100%;flex:none;background:hsl(${hashHue(S.me.nick)} 45% 38%)">${esc(S.me.nick.charAt(0).toUpperCase())}</div>`;
+  else b.innerHTML = '<div class="av" style="width:100%;height:100%;flex:none;background:#2a2a30;font-size:14px">?</div>';
+}
+
+function loginPrompt(text){
+  return `<div class="card empty"><b>Нужен вход</b>${esc(text)}<div style="height:14px"></div><button class="btn" data-act="open-auth" data-mode="login">Войти</button></div>`;
+}
+
+function blockCard(){
+  if (!S || !S.blockUntil || S.blockUntil <= Date.now()) return '';
+  return `<div class="card blockcard"><b>Вы заблокированы</b>
+    <div class="muted">${esc(S.blockReason || 'Блокировка')}</div>
+    <div class="muted">До: ${hhmm(S.blockUntil)} · осталось <span data-cd="${S.blockUntil}">--:--</span></div></div>`;
+}
+
+function partyBlock(){
+  if (!S || !S.party) return '';
+  const p = S.party;
+  const members = p.members.map(m => `
+    <div class="pl">${avatar(m, 'sm')}
+      <div class="grow"><div class="nick">${esc(m.nick)} ${m.id === p.leader ? '<span class="crown">♛</span>' : ''}</div><div class="sid">ID ${esc(m.sid)}</div></div>
+      ${lvlBadge(m.level, true)}
+    </div>`).join('');
+  return `<div class="card"><div class="row" style="justify-content:space-between"><b>Группа (${p.members.length})</b>
+    <button class="pickbtn" data-act="party-leave">Покинуть</button></div>
+    <div class="list" style="margin-top:10px">${members}</div>
+    ${p.isLeader ? '' : '<div class="muted" style="margin-top:8px">Поиск запускает лидер группы.</div>'}</div>`;
+}
+
+function idleView(){
+  const leader = !S.party || S.party.isLeader;
+  const sizeOk = !S.party || S.party.members.length <= (mode === 'duo' ? 2 : 5);
+  return `
+    <h2>Поиск матча</h2>
+    ${partyBlock()}
+    ${leader ? `
+    <div class="card">
+      <div class="muted">Выберите режим</div>
+      <div class="modes">
+        <button class="mode ${mode === 'duo' ? 'on' : ''}" data-act="mode" data-mode="duo"><b>Напарники</b><span>2 × 2 · 4 игрока</span></button>
+        <button class="mode ${mode === 'comp' ? 'on' : ''}" data-act="mode" data-mode="comp"><b>Соревновательный</b><span>5 × 5 · 10 игроков</span></button>
+      </div>
+      <button class="btn" data-act="search" ${sizeOk ? '' : 'disabled'}>Начать поиск</button>
+      ${sizeOk ? '' : '<div class="muted" style="margin-top:8px">В группе больше игроков, чем в выбранном режиме.</div>'}
+    </div>` : `<div class="card empty"><b>Ждём лидера группы</b>Лидер выберет режим и запустит поиск.</div>`}`;
+}
+
+function searchingView(){
+  const q = S.queue;
+  return `
+    <h2>Поиск матча</h2>
+    <div class="card center">
+      <div class="row" style="justify-content:center"><span class="pulse"></span><b>${esc(q.modeName)}</b></div>
+      <div class="timer" data-up="${q.joinedAt}">0:00</div>
+      <div class="muted">Подбираем игроков вашего уровня</div>
+      ${S.party && S.party.isLeader ? '<div style="height:14px"></div><button class="btn ghost" data-act="search-cancel">Отменить поиск</button>' : ''}
+    </div>
+    ${partyBlock()}`;
+}
+
+function seatHTML(p, me){
+  const isMe = p.id === S.me.id;
+  return `<div class="pl" data-seat="${esc(p.id)}">
+    ${avatar(p, 'sm')}
+    <div class="grow">
+      <div class="nick">${esc(p.nick)} ${p.captain ? '<span class="crown" title="Капитан">♛</span>' : ''}</div>
+      <div class="sid">ID ${esc(p.sid)}</div>
+    </div>
+    ${lvlBadge(p.level, true)}
+    ${!isMe ? `<button class="pickbtn" data-act="report-open" data-id="${esc(p.id)}" data-nick="${esc(p.nick)}" title="Пожаловаться">⚑</button>` : ''}
+  </div>`;
+}
+
+function matchView(m){
+  if (m.status === 'accepting') {
+    const mine = m.teams.A.concat(m.teams.B).find(x => x.id === S.me.id);
+    const all = m.teams.A.concat(m.teams.B);
+    const accepted = all.filter(x => x.accepted);
+    const pending = all.filter(x => !x.accepted);
+    return `
+      <h2>Матч найден</h2>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><b>${esc(m.modeName)}</b><span class="tag or">Подтвердили ${m.acceptedCount} из ${m.total}</span></div>
+        ${mine && mine.accepted ? `<div class="muted" style="margin:10px 0">Вы подтвердили. Ожидаем остальных.</div>` : ''}
+        <div class="list" style="margin-top:10px">
+          ${accepted.map(p => `<div class="pl">${avatar(p,'sm')}<div class="grow nick">${esc(p.nick)}</div>${lvlBadge(p.level,true)}<span class="tag ok">✓</span></div>`).join('')}
+          ${pending.map(p => `<div class="pl" style="opacity:.6">${avatar(p,'sm')}<div class="grow nick">${esc(p.nick)}</div>${lvlBadge(p.level,true)}<span class="tag">ждём</span></div>`).join('')}
+        </div>
+      </div>`;
+  }
+  const isLobby = m.status === 'lobby';
+  const T = m.teams;
+  const captainCard = m.captainOf && isLobby ? `
+    <div class="card">
+      <b>Вы капитан команды ${m.captainOf === 'A' ? 'A' : 'B'} <span class="crown">♛</span></b>
+      <div class="muted" style="margin-top:6px">Зайдите в Standoff 2, создайте лобби и пригласите участников по ID из списка ниже. Когда все на месте, нажмите «Все участники собраны».</div>
+      <div style="height:12px"></div>
+      <button class="btn" data-act="match-start">Все участники собраны</button>
+      <div style="height:8px"></div>
+      <button class="btn bad" data-act="cancel-open">Отменить игру</button>
+    </div>` : '';
+  const lobbyTop = isLobby ? `
+    <div class="card center">
+      <div class="muted">Лобби · до автоотмены</div>
+      <div class="timer" data-cd="${m.lobbyDeadline}">3:00</div>
+      <div class="muted">${m.captainOf ? '' : 'Ждём, пока капитан начнёт матч.'}</div>
+    </div>` : '';
+  const playingTop = m.status === 'playing' ? `
+    <div class="card center"><div class="muted">Матч идёт</div><div class="timer" data-up="${m.startedAt}">0:00</div></div>` : '';
+  const resultCard = m.status === 'playing' && m.captainOf ? resultForm(m) : (m.status === 'playing' ? `<div class="card empty"><b>Матч идёт</b>Ждём результат от капитана.</div>` : '');
+  const leaveBtn = isLobby ? `<button class="btn ghost" data-act="match-leave" style="margin-top:4px">Покинуть лобби</button>` : '';
+  return `
+    <h2>${isLobby ? 'Лобби' : 'Матч'}</h2>
+    ${lobbyTop}${playingTop}
+    <div class="mapcard"><small>Карта</small><b>${esc(m.map)}</b><small>${esc(m.modeName)}</small></div>
+    <div class="teams">
+      <div class="team"><h3>КОМАНДА A</h3><div class="list">${T.A.map(p => seatHTML(p)).join('')}</div></div>
+      <div class="team"><h3>КОМАНДА B</h3><div class="list">${T.B.map(p => seatHTML(p)).join('')}</div></div>
+    </div>
+    ${captainCard}
+    ${resultCard}
+    ${chatHTML(m)}
+    ${leaveBtn}`;
+}
+
+function resultForm(m){
+  const mine = m.captainOf;
+  return `
+    <div class="card">
+      <b>Итог матча</b>
+      <div class="muted" style="margin-top:4px">Введите счёт и прикрепите скриншот итогов.</div>
+      <div class="scorerow">
+        <input id="scMine" data-keep type="number" min="0" max="30" inputmode="numeric" placeholder="Наши">
+        <span>:</span>
+        <input id="scEnemy" data-keep type="number" min="0" max="30" inputmode="numeric" placeholder="Соперник">
+      </div>
+      <label class="upl" id="photoZone">
+        <span id="photoText">Нажмите, чтобы прикрепить фото итогов</span>
+        <input type="file" id="resFile" accept="image/*">
+      </label>
+      <div style="height:12px"></div>
+      <button class="btn" data-act="result-send" data-team="${mine}">Отправить результат</button>
+    </div>`;
+}
+
+function chatHTML(m){
+  const msgs = m.chat || [];
+  return `
+    <div class="chat">
+      <div class="tabs">
+        <button class="${chatScope === 'all' ? 'on' : ''}" data-act="chat-tab" data-scope="all">Общий</button>
+        <button class="${chatScope === 'team' ? 'on' : ''}" data-act="chat-tab" data-scope="team">Команда</button>
+      </div>
+      <div class="msgs" id="chatMsgs">${msgs.filter(x => x.scope === chatScope).map(x => `
+        <div class="msg ${x.from === S.me.id ? 'me' : ''}"><small>${esc(x.nick)} · ${hhmm(x.at)}</small>${esc(x.text)}</div>`).join('') || '<div class="muted center">Сообщений пока нет</div>'}
+      </div>
+      <div class="chatin"><input id="chatIn" data-keep maxlength="300" placeholder="Сообщение"><button class="btn" data-act="chat-send" data-scope="${chatScope}">➤</button></div>
+    </div>`;
+}
+
+function renderSearch(){
+  const box = $('#searchBody');
+  keepInputs(() => {
+    if (!S) { box.innerHTML = loginPrompt('Чтобы искать матч, войдите в аккаунт.'); return; }
+    let html = blockCard();
+    if (S.match) html += matchView(S.match);
+    else if (S.queue) html += searchingView();
+    else html += idleView();
+    box.innerHTML = html;
+    const chat = $('#chatMsgs'); if (chat) chat.scrollTop = chat.scrollHeight;
+    const f = $('#resFile');
+    if (f) f.addEventListener('change', onPhotoPicked);
+  }, box);
+  if (S && S.match && S.match.status === 'accepting') { /* accept modal handles the prompt */ }
+}
+
+function renderAccept(){
+  const wrap = $('#acceptModal');
+  const m = S && S.match;
+  const show = !!(m && m.status === 'accepting' && !m.teams.A.concat(m.teams.B).find(x => x.id === S.me.id && x.accepted));
+  if (!show) { wrap.classList.remove('on'); return; }
+  wrap.classList.add('on');
+  const all = m.teams.A.concat(m.teams.B);
+  $('#acceptBody').innerHTML = `
+    <h3 class="center">Матч найден!</h3>
+    <div class="muted center">${esc(m.modeName)} · ${m.total} игроков</div>
+    <div class="ring" data-cd="${m.deadline}">15</div>
+    <div class="muted center">Подтвердили: ${m.acceptedCount} из ${m.total}</div>
+    <div class="list" style="margin:12px 0;max-height:200px;overflow-y:auto">${all.map(p => `
+      <div class="pl">${avatar(p,'sm')}<div class="grow nick">${esc(p.nick)}</div>${lvlBadge(p.level,true)}<span class="tag ${p.accepted ? 'ok' : ''}">${p.accepted ? '✓' : '…'}</span></div>`).join('')}</div>
+    <div class="btns">
+      <button class="btn bad" data-act="match-decline">Отказаться</button>
+      <button class="btn" data-act="match-accept">Принять</button>
+    </div>`;
+}
+
+function renderNotice(){
+  const wrap = $('#infoModal');
+  const n = S && S.notice;
+  if (!n || shownNotice === n.id) { if (!n) wrap.classList.remove('on'); return; }
+  if (S.match && S.match.status === 'accepting') return; // do not cover the accept prompt
+  shownNotice = n.id;
+  wrap.classList.add('on');
+  let body = '';
+  if (n.kind === 'result') {
+    const r = n.result;
+    const mineTeam = r.ids.A.includes(S.me.id) ? 'A' : 'B';
+    body = `
+      <h3 class="center">${esc(n.title)}</h3>
+      <div class="center" style="font-size:34px;font-weight:800;color:${n.won ? 'var(--ok)' : 'var(--bad)'}">${r.scores[mineTeam]} : ${r.scores[mineTeam === 'A' ? 'B' : 'A']}</div>
+      <div class="center muted">${esc(n.text)}</div>
+      <div class="mapcard" style="margin:12px 0"><small>Карта</small><b>${esc(r.map)}</b></div>
+      <div class="muted">Команда A: ${r.names.A.map(esc).join(', ')}</div>
+      <div class="muted" style="margin-top:4px">Команда B: ${r.names.B.map(esc).join(', ')}</div>
+      <div style="height:14px"></div>
+      <button class="btn" data-act="ack">Понятно</button>`;
+  } else {
+    body = `
+      <h3 class="center">${esc(n.title)}</h3>
+      <div class="center muted" style="margin-bottom:6px">${esc(n.text)}</div>
+      ${n.blockUntil && n.blockUntil > Date.now() ? `<div class="card blockcard center" style="margin:10px 0"><b>Блокировка до ${hhmm(n.blockUntil)}</b><div class="muted">${esc(n.blockReason)}</div></div>` : ''}
+      <div style="height:10px"></div>
+      <button class="btn" data-act="ack">Понятно</button>`;
+  }
+  $('#infoBody').innerHTML = body;
+}
+
+function renderFriends(){
+  const box = $('#friendsBody');
+  keepInputs(() => {
+    if (!S) { box.innerHTML = loginPrompt('Друзья доступны после входа.'); return; }
+    const invites = S.invites.length ? `<div class="card"><b>Приглашения в группу</b><div style="height:8px"></div>${S.invites.map(i => `
+      <div class="inv">${avatar(i.from,'sm')}<div class="grow nick">${esc(i.from.nick)}</div>
+        <button class="btn small" data-act="inv-accept" data-id="${esc(i.partyId)}">Принять</button>
+        <button class="btn small ghost" data-act="inv-decline" data-id="${esc(i.partyId)}">✕</button></div>`).join('')}</div>` : '';
+    const canInvite = !S.party || S.party.isLeader;
+    const friends = S.friends.length ? `<div class="list">${S.friends.map(f => `
+      <div class="pl">
+        ${avatar(f,'sm')}
+        <div class="grow" style="min-width:0">
+          <div class="nick"><span class="dot ${f.online ? 'on' : ''}"></span>${esc(f.nick)}</div>
+          <div class="sid">${f.online ? 'в сети' : 'не в сети'} · ${esc(f.level)} ур.</div>
+        </div>
+        ${lvlBadge(f.level, true)}
+        <button class="pickbtn" data-act="dm-open" data-id="${esc(f.id)}" data-nick="${esc(f.nick)}" title="Написать">✉</button>
+        ${canInvite && f.online ? `<button class="pickbtn" data-act="invite" data-id="${esc(f.id)}" title="Пригласить">＋</button>` : ''}
+        <button class="pickbtn" data-act="report-open" data-id="${esc(f.id)}" data-nick="${esc(f.nick)}" title="Пожаловаться">⚑</button>
+        <button class="pickbtn" data-act="friend-remove" data-id="${esc(f.id)}" title="Удалить">✕</button>
+      </div>`).join('')}</div>` : '<div class="empty"><b>Друзей пока нет</b>Добавьте друга по его ID из Standoff 2.</div>';
+    box.innerHTML = `
+      <div class="card">
+        <label class="lbl" for="friendSid" style="margin-top:0">Добавить по ID Standoff 2</label>
+        <div class="btns"><input id="friendSid" data-keep inputmode="numeric" maxlength="12" placeholder="ID игрока"><button class="btn small" data-act="friend-add">Добавить</button></div>
+      </div>
+      ${invites}
+      ${S.party ? partyBlock() : ''}
+      <div class="card">${friends}</div>`;
+  }, box);
+}
+
+function renderProfile(){
+  const box = $('#profileBody');
+  keepInputs(() => {
+    if (!S) { box.innerHTML = loginPrompt('Профиль появится после входа.'); return; }
+    const m = S.me;
+    const myNotice = '';
+    box.innerHTML = `
+      <div class="card center">
+        ${avatar(m,'lg')}
+        <div style="height:10px"></div>
+        <div class="row" style="justify-content:center;gap:8px">${lvlBadge(m.level)}<b style="font-size:20px">${esc(m.nick)}</b></div>
+        <div class="sid">ID ${esc(m.sid)}</div>
+        <div class="stats">
+          <div class="stat"><small>Матчей</small><b>${m.matches}</b></div>
+          <div class="stat"><small>Винрейт</small><b>${m.winrate}%</b></div>
+          <div class="stat"><small>MMR</small><b style="color:var(--or2)">${m.mmr}</b></div>
+          <div class="stat"><small>Уровень</small><b>${m.level}</b></div>
+          <div class="stat"><small>Любимая карта</small><b>${esc(m.favMap)}</b></div>
+          <div class="stat"><small>Место в лидерборде</small><b>#${m.place}</b></div>
+          <div class="stat"><small>Победы / поражения</small><b>${m.wins} / ${m.losses}</b></div>
+          <div class="stat"><small>Турниры</small><b>0</b></div>
+        </div>
+      </div>
+      <button class="btn ghost" data-act="open-settings">Настройки</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" data-act="open-support">Поддержка</button>
+      ${myNotice}`;
+  }, box);
+}
+
+function renderSettings(){
+  if (!S) return;
+  const p = S.me.privacy;
+  const set = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('on', !!on); };
+  set('sw-snow', S.me.snow);
+  set('sw-closeFriendAdd', p.closeFriendAdd);
+  set('sw-closeDM', p.closeDM);
+  const left = S.me.nickAt ? Math.ceil((S.me.nickAt + 30*86400000 - Date.now()) / 86400000) : 0;
+  $('#nickInfo').textContent = left > 0 ? `Сменить ник можно через ${left} дн.` : 'Ник можно менять раз в 30 дней.';
+  if (!$('#nickIn').matches(':focus') && !$('#nickIn').dataset.dirty) $('#nickIn').value = S.me.nick;
+}
+
+/* ---------- search & match actions ---------- */
+function onPhotoPicked(e){
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  $('#photoText').textContent = 'Фото: ' + f.name;
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    window.__resultPhoto = c.toDataURL('image/jpeg', 0.85);
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(f);
+}
+
+function compressImage(file, size){
+  return new Promise((resolve, reject) => {
+    if (!file) return resolve('');
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const side = Math.min(img.width, img.height);
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => reject(new Error('Не удалось открыть изображение'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function submitResult(){
+  const mineTeam = $('[data-act="result-send"]').dataset.team;
+  const mine = Number($('#scMine').value), enemy = Number($('#scEnemy').value);
+  if (!Number.isInteger(mine) || !Number.isInteger(enemy) || mine < 0 || enemy < 0) throw new Error('Введите счёт');
+  if (mine === enemy) throw new Error('Ничья невозможна');
+  const photo = window.__resultPhoto;
+  if (!photo) throw new Error('Прикрепите фото итогов матча');
+  const scoreA = mineTeam === 'A' ? mine : enemy;
+  const scoreB = mineTeam === 'A' ? enemy : mine;
+  await api('POST', '/api/match/result', { scoreA, scoreB, photo });
+  window.__resultPhoto = null;
+  toast('Результат отправлен');
+}
+
+function showAuth(mode){
+  authMode = mode || 'login';
+  setAuthMode(authMode);
+  $('#authNick').value = ''; $('#authPass').value = ''; $('#regSid').value = '';
+  pendingAvatar = '';
+  $('#avPreview').innerHTML = '?';
+  openWrap('authModal');
+}
+
+function setAuthMode(m){
+  authMode = m;
+  $('#tabLogin').classList.toggle('on', m === 'login');
+  $('#tabReg').classList.toggle('on', m === 'register');
+  $('#regFields').classList.toggle('hidden', m !== 'register');
+  $('#authTitle').textContent = m === 'login' ? 'Вход' : 'Регистрация';
+  $('#authSubmit').textContent = m === 'login' ? 'Войти' : 'Создать аккаунт';
+}
+
+async function submitAuth(){
+  const nick = $('#authNick').value.trim();
+  const pass = $('#authPass').value;
+  if (authMode === 'register') {
+    if (!/^[0-9A-Za-zА-Яа-яЁё_]{3,16}$/.test(nick)) throw new Error('Ник: 3–16 символов, буквы, цифры или _');
+    const sid = $('#regSid').value.trim();
+    if (!/^\d{5,12}$/.test(sid)) throw new Error('Введите ID Standoff 2 (только цифры)');
+    if (pass.length < 4) throw new Error('Пароль: минимум 4 символа');
+    const r = await api('POST', '/api/register', { nick, sid, password: pass, avatar: pendingAvatar || undefined });
+    setToken(r.token);
+  } else {
+    if (!nick || !pass) throw new Error('Введите ник и пароль');
+    const r = await api('POST', '/api/login', { nick, password: pass });
+    setToken(r.token);
+  }
+  closeWrap('authModal');
+  connect();
+  await load();
+  toast(authMode === 'register' ? 'Аккаунт создан' : 'Добро пожаловать!');
+}
+
+/* ---------- support & DM ---------- */
+async function loadSupport(){
+  if (!token) return;
+  const r = await api('GET', '/api/support');
+  const box = $('#supMsgs');
+  box.innerHTML = r.messages.map(m => `<div class="msg ${m.from === 'user' ? 'me' : ''}">${m.from === 'support' ? '<small>Поддержка</small>' : ''}${esc(m.text)}</div>`).join('')
+    || '<div class="muted center">Задайте вопрос — мы ответим здесь.</div>';
+  box.scrollTop = box.scrollHeight;
+}
+
+async function loadDM(){
+  if (!dmWith) return;
+  const r = await api('GET', '/api/dm?with=' + encodeURIComponent(dmWith));
+  const box = $('#dmMsgs');
+  box.innerHTML = r.messages.map(m => `<div class="msg ${m.from === S.me.id ? 'me' : ''}">${esc(m.text)}</div>`).join('')
+    || '<div class="muted center">Сообщений пока нет</div>';
+  box.scrollTop = box.scrollHeight;
+}
+
+/* ---------- snow ---------- */
+const cv = document.getElementById('snow');
+const cx = cv.getContext('2d');
+let flakes = [];
+let snowOn = true;
+function sizeSnow(){
+  cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+  cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  flakes = Array.from({ length: Math.min(90, Math.round(innerWidth / 8)) }, () => newFlake(true));
+}
+function newFlake(anywhere){
+  return { x: Math.random() * innerWidth, y: anywhere ? Math.random() * innerHeight : -10,
+    r: 0.8 + Math.random() * 2.2, v: 0.35 + Math.random() * 0.8, d: Math.random() * Math.PI * 2 };
+}
+function frame(){
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  if (snowOn) {
+    cx.fillStyle = 'rgba(255,255,255,.55)';
+    for (const f of flakes) {
+      f.d += 0.01; f.y += f.v; f.x += Math.sin(f.d) * 0.3;
+      if (f.y > innerHeight + 5) Object.assign(f, newFlake(false));
+      cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, Math.PI * 2); cx.fill();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+function setSnow(on){
+  snowOn = !!on;
+  cv.style.display = snowOn ? 'block' : 'none';
+}
+
+/* ---------- click handling ---------- */
+document.addEventListener('click', e => {
+  const tabBtn = e.target.closest('#nav [data-tab]');
+  if (tabBtn) { goTab(tabBtn.dataset.tab); return; }
+  const wrapClose = e.target.classList && e.target.classList.contains('sheet-wrap') && e.target.hasAttribute('data-close');
+  if (wrapClose) { e.target.classList.remove('on'); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  e.preventDefault();
+  onAct(el.dataset.act, el);
+});
+
+function goTab(name){
+  tab = name;
+  $$('#nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  $$('.page').forEach(p => p.classList.remove('on'));
+  $('#p-' + name).classList.add('on');
+  if (name === 'leaders') loadLeaders();
+  if (name === 'friends' || name === 'profile' || name === 'search') render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function loadLeaders(){
+  const box = $('#leadersBody');
+  try {
+    const r = await api('GET', '/api/leaders');
+    if (!r.leaders.length) { box.innerHTML = '<div class="empty"><b>Пока нет игроков</b>Сыграйте первый матч, чтобы попасть в таблицу.</div>'; return; }
+    box.innerHTML = r.leaders.map(l => `
+      <div class="lrow">
+        <div class="pl-num">${l.place}</div>
+        ${avatar(l,'sm')}
+        <div class="grow"><div class="nick">${esc(l.nick)}</div><div class="sid">${l.matches} матчей · ${l.wins} побед</div></div>
+        ${lvlBadge(l.level, true)}
+        <div class="mmr">${l.mmr}</div>
+      </div>`).join('');
+  } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+
+async function onAct(a, el){
+  switch (a) {
+    case 'hdr':
+      if (!S) return showAuth('login');
+      return openWrap('menuSheet');
+    case 'go-profile': closeWrap('menuSheet'); return goTab('profile');
+    case 'open-settings': closeWrap('menuSheet'); if (!S) return showAuth('login'); openWrap('settingsSheet'); return renderSettings();
+    case 'open-support': closeWrap('menuSheet'); if (!S) return showAuth('login'); openWrap('supportSheet'); return loadSupport().catch(e => toast(e.message));
+    case 'open-auth': return showAuth(el.dataset.mode || 'login');
+    case 'auth-tab': return setAuthMode(el.dataset.mode);
+    case 'auth-close': return closeWrap('authModal');
+    case 'auth-submit': return act(submitAuth);
+    case 'av-clear': pendingAvatar = ''; $('#avPreview').innerHTML = '?'; return;
+    case 'logout':
+      return act(async () => {
+        try { await api('POST', '/api/logout'); } catch (e) {}
+        setToken(null); S = null; disconnect(); closeWrap('settingsSheet'); render();
+      }, 'Вы вышли');
+    case 'toggle': {
+      if (!S) return;
+      const key = el.dataset.key;
+      const cur = key === 'snow' ? S.me.snow : S.me.privacy[key];
+      const body = {}; body[key] = !cur;
+      if (key === 'snow') setSnow(!cur);
+      return act(() => api('POST', '/api/me/settings', body));
+    }
+    case 'save-nick':
+      return act(() => api('POST', '/api/me/settings', { nick: $('#nickIn').value.trim() }), 'Ник сохранён');
+    case 'mode': mode = el.dataset.mode; return renderSearch();
+    case 'search': return act(() => api('POST', '/api/search', { mode }), 'Поиск запущен');
+    case 'search-cancel': return act(() => api('POST', '/api/search/cancel'), 'Поиск отменён');
+    case 'match-accept': return act(() => api('POST', '/api/match/accept'));
+    case 'match-decline': return act(() => api('POST', '/api/match/decline'), 'Вы отказались от матча');
+    case 'match-start': return act(() => api('POST', '/api/match/start'), 'Матч начался');
+    case 'match-leave':
+      if (!confirm('Выход из лобби: −100 MMR и блокировка на 15 минут. Продолжить?')) return;
+      return act(() => api('POST', '/api/match/leave'));
+    case 'cancel-open': return openWrap('cancelSheet');
+    case 'cancel-send': {
+      const reason = $('#cancelReason').value.trim();
+      return act(async () => {
+        await api('POST', '/api/match/cancel', { reason });
+        closeWrap('cancelSheet'); $('#cancelReason').value = '';
+      }, 'Матч отменён');
+    }
+    case 'result-send': return act(submitResult);
+    case 'chat-tab': chatScope = el.dataset.scope; return renderSearch();
+    case 'chat-send': {
+      const input = $('#chatIn');
+      const text = input.value.trim();
+      if (!text) return;
+      return act(async () => { await api('POST', '/api/match/chat', { scope: el.dataset.scope, text }); input.value = ''; });
+    }
+    case 'friend-add': {
+      const sid = $('#friendSid').value.trim();
+      return act(async () => { await api('POST', '/api/friends/add', { sid }); $('#friendSid').value = ''; }, 'Друг добавлен');
+    }
+    case 'friend-remove': return act(() => api('POST', '/api/friends/remove', { id: el.dataset.id }), 'Друг удалён');
+    case 'invite': return act(() => api('POST', '/api/invite', { friendId: el.dataset.id }), 'Приглашение отправлено');
+    case 'inv-accept': return act(() => api('POST', '/api/invite/accept', { partyId: el.dataset.id }), 'Вы в группе');
+    case 'inv-decline': return act(() => api('POST', '/api/invite/decline', { partyId: el.dataset.id }));
+    case 'party-leave': return act(() => api('POST', '/api/party/leave'), 'Вы покинули группу');
+    case 'dm-open': {
+      dmWith = el.dataset.id;
+      $('#dmTitle').textContent = 'Сообщения · ' + (el.dataset.nick || '');
+      openWrap('dmSheet');
+      return loadDM().catch(e => toast(e.message));
+    }
+    case 'dm-send': {
+      const input = $('#dmIn');
+      const text = input.value.trim();
+      if (!text || !dmWith) return;
+      return act(async () => { await api('POST', '/api/dm', { to: dmWith, text }); input.value = ''; loadDM(); });
+    }
+    case 'sup-send': {
+      const input = $('#supIn');
+      const text = input.value.trim();
+      if (!text) return;
+      return act(async () => { await api('POST', '/api/support', { text }); input.value = ''; loadSupport(); });
+    }
+    case 'report-open':
+      reportTarget = el.dataset.id;
+      $('#reportWho').textContent = 'Игрок: ' + (el.dataset.nick || '');
+      return openWrap('reportSheet');
+    case 'report-send':
+      return act(async () => {
+        await api('POST', '/api/report', { userId: reportTarget, reason: $('#reportReason').value, text: $('#reportText').value.trim() });
+        closeWrap('reportSheet'); $('#reportText').value = '';
+      }, 'Жалоба отправлена');
+    case 'ack':
+      return act(async () => { if (S && S.notice) shownNotice = S.notice.id; closeWrap('infoModal'); await api('POST', '/api/ack'); });
+  }
+}
+
+document.getElementById('avFile').addEventListener('change', async e => {
+  try {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    pendingAvatar = await compressImage(f, 160);
+    $('#avPreview').innerHTML = `<img src="${pendingAvatar}" alt="" style="width:100%;height:100%;object-fit:cover">`;
+  } catch (err) { toast(err.message); }
+});
+
+$$('[data-close]').forEach(w => { /* closing handled by document click */ });
+
+// Fresh placeholders for inputs that re-render often
+document.addEventListener('input', e => { if (e.target.id === 'nickIn') e.target.dataset.dirty = '1'; });
+
+/* ---------- boot ---------- */
+setInterval(() => {
+  const now = Date.now();
+  $$('[data-cd]').forEach(el => {
+    const left = (+el.dataset.cd - now) / 1000;
+    el.textContent = fmt(left);
+  });
+  $$('[data-up]').forEach(el => { el.textContent = fmt((now - +el.dataset.up) / 1000); });
+}, 500);
+setInterval(() => { if (token) refresh(); }, 15000); // fallback in case SSE drops
+
+setSnow(true);
+sizeSnow();
+addEventListener('resize', sizeSnow);
+requestAnimationFrame(frame);
+
+try { const tg = window.Telegram && window.Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
+
+setAuthMode('login');
+if (token) connect();
+load();
+})();
+</script>
+</body>
+</html>

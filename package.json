@@ -1,0 +1,15 @@
+{
+  "name": "ledokol",
+  "version": "1.0.0",
+  "description": "LEDOKOL — Standoff 2 matchmaking Telegram Mini App (Node.js, no external dependencies)",
+  "private": true,
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node test/smoke.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
