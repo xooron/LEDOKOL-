@@ -8,7 +8,7 @@ const { Store } = require('./store');
 const { Game } = require('./game');
 
 const scrypt = util.promisify(crypto.scrypt);
-const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const PUBLIC_DIR = __dirname;
 const SESSION_MS = 60 * 24 * 60 * 60 * 1000;
 const NICK_RE = /^[0-9A-Za-zА-Яа-яЁё_]{3,16}$/;
 const SID_RE = /^\d{5,12}$/;
